@@ -5,3 +5,4 @@ snapshots/
 .engine_probe.mjs
 _probe*.mjs
 scripts/__pycache__/
+*-export.csv
