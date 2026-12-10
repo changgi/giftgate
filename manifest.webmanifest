@@ -1,0 +1,14 @@
+{
+  "name": "Giftgate",
+  "short_name": "Giftgate",
+  "description": "청탁금지법 금품등 수수 판정 — 유형별 가액·직무관련성·합산·신고·반환을 여덟 신호로 짚는 정적 도구.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1efe8",
+  "theme_color": "#1f3b33",
+  "lang": "ko",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

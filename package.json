@@ -1,0 +1,14 @@
+{
+  "name": "giftgate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Giftgate — 청탁금지법 금품등 수수 판정 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": { "vitest": "^2.1.9" }
+}

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giftgate — 이 선물, 받아도 되나</title>
+<meta name="description" content="청탁금지법 금품등 수수 판정. 음식 5만원·선물 5만원·농수산물 15만원(명절 30만원)·축의금 5만원(화환 10만원) 기준과 직무관련성, 동일인 100만원·연간 300만원을 한 건씩 판정하고 대장은 행 번호로 짚습니다. 입력은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/giftgate/">
+<meta name="theme-color" content="#1f3b33">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Giftgate">
+<meta property="og:title" content="이 선물, 받아도 되나">
+<meta property="og:description" content="음식 5만원, 선물 5만원, 농수산물 15만원(명절 30만원), 경조사 5만원(화환 10만원). 직무관련성과 동일인 100만원·연간 300만원까지 한 건씩 판정합니다. 입력은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/giftgate/">
+<meta property="og:image" content="https://changgi.github.io/giftgate/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Giftgate 화면 — 청탁금지법 금품등 수수 한 건 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Giftgate — 이 선물, 받아도 되나">
+<meta name="twitter:description" content="직무관련성, 유형별 가액, 명절 30만원, 동일인 100만원. 여덟 신호로 금품 수수를 판정합니다.">
+<meta name="twitter:image" content="https://changgi.github.io/giftgate/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Giftgate","applicationCategory":"GovernmentApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"청탁금지법 금품등 수수 판정 — 유형별 가액·직무관련성·합산·신고·반환을 여덟 신호로 짚는 정적 도구.","url":"https://changgi.github.io/giftgate/"}
+</script>
+<style>
+  :root {
+    --paper: #f1efe8;
+    --paper-2: #e4e1d6;
+    --card: #fbfaf5;
+    --ink: #161d1b;
+    --ink-2: #202a27;
+    --muted: #44524d;
+    --faint: #5a665f;
+    --rule: #c8d2cb;
+    --rule-2: #dee5df;
+    --navy: #1f3b33;
+    --navy-2: #2d5348;
+    --navy-soft: #dde8e1;
+    --signal: #9b3a26;
+    --signal-soft: #f6e3dd;
+    --amber: #7a5a12;
+    --ok: #1f5145;
+    --ok-soft: #dfeee6;
+  }
+  body {
+    background-image:
+      radial-gradient(1000px 380px at 8% -10%, rgba(31, 59, 51, 0.14), transparent 70%),
+      radial-gradient(720px 300px at 94% 2%, rgba(155, 58, 38, 0.07), transparent 72%),
+      repeating-linear-gradient(0deg, rgba(22, 29, 27, 0.016) 0 1px, transparent 1px 4px);
+  }
+  .axis { grid-template-columns: 92px minmax(0, 1fr) 84px; }
+  .judge-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 20px; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+  .form-grid .field { display: grid; gap: 6px; align-items: stretch; min-height: 0; }
+  .form-grid .field span { font: 700 12px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--faint); text-transform: uppercase; }
+  .form-grid select, .form-grid input[type="number"], .form-grid input[type="date"] { width: 100%; min-height: 44px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  .check-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .check-row label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; color: var(--ink-2); }
+  .check-row .toggle[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .verdict { border: 1px solid var(--rule); border-radius: 14px; background: var(--card); padding: 18px 18px 16px; }
+  .verdict__top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .vbadge { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 14px; border-radius: 999px; font: 800 13px/1.3 var(--sans); border: 1px solid transparent; }
+  .vbadge[data-v="allowed"] { background: var(--ok-soft); color: var(--ok); border-color: rgba(31, 81, 69, 0.3); }
+  .vbadge[data-v="review"] { background: #fbf3dc; color: var(--amber); border-color: rgba(122, 90, 18, 0.3); }
+  .vbadge[data-v="prohibited"] { background: var(--signal-soft); color: var(--signal); border-color: rgba(155, 58, 38, 0.3); }
+  .vbadge[data-v="criminal"] { background: #3b1712; color: #f8e6e1; border-color: #3b1712; }
+  .vbadge[data-v="cleared"] { background: var(--navy-soft); color: var(--navy); border-color: rgba(31, 59, 51, 0.3); }
+  .verdict h3 { margin: 12px 0 4px; font: 700 25px/1.3 var(--serif); }
+  .verdict__sub { margin: 0; color: var(--muted); font-size: 15px; }
+  .gauge { margin: 16px 0 4px; }
+  .gauge__head { display: flex; justify-content: space-between; gap: 10px; font: 600 12.5px/1.4 var(--mono); color: var(--faint); }
+  .gauge__track { position: relative; height: 12px; margin-top: 6px; border-radius: 999px; background: var(--rule-2); overflow: hidden; }
+  .gauge__track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--navy-2), var(--navy)); }
+  .gauge__track i.over { background: linear-gradient(90deg, #b4563f, var(--signal)); }
+  .gauge__mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: rgba(22, 29, 27, 0.5); }
+  .reasons { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .reasons li { padding: 10px 12px; border-left: 3px solid var(--rule); background: #f7f6f0; border-radius: 8px; font-size: 15px; color: var(--ink-2); }
+  .reasons li[data-sev="high"] { border-left-color: var(--signal); background: #fdf4f1; }
+  .reasons li[data-sev="med"] { border-left-color: var(--amber); background: #fbf6e7; }
+  .reasons li[data-sev="low"] { border-left-color: #7d8894; background: #f4f6f7; }
+  .todo { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--rule); border-radius: 10px; background: #faf9f3; }
+  .todo h4 { margin: 0 0 6px; font: 700 13px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--faint); text-transform: uppercase; }
+  .todo ol { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--ink-2); }
+  .todo li { margin: 3px 0; }
+  .basis { margin: 12px 0 0; font-size: 13px; color: var(--faint); line-height: 1.6; }
+  .limits { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .limits th, .limits td { padding: 9px 10px; border-bottom: 1px solid var(--rule-2); text-align: left; vertical-align: top; }
+  .limits th { font: 700 12px/1.4 var(--mono); letter-spacing: 0.05em; color: var(--faint); text-transform: uppercase; }
+  .limits td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .limits tr:last-child td { border-bottom: 0; }
+  .judge-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .stackbar { display: flex; gap: 2px; height: 12px; margin: 4px 0 8px; border-radius: 3px; overflow: hidden; background: var(--rule-2); }
+  .stackbar i { display: block; height: 100%; }
+  .stackbar i[data-k="good"] { background: var(--navy); }
+  .stackbar i[data-k="fair"] { background: var(--navy-2); }
+  .stackbar i[data-k="bad"] { background: #a89a85; }
+  .stackbar i[data-k="none"] { background: var(--signal); }
+  .stackkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 12px; color: var(--faint); }
+  .stackkey li { display: flex; align-items: center; gap: 5px; }
+  .stackkey i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  @media (max-width: 960px) {
+    .judge-grid { grid-template-columns: minmax(0, 1fr); }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#judge">한 건 판정으로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Giftgate 홈">
+      <span class="brand__mark" aria-hidden="true">GG</span>
+      <span class="brand__name"><b>Giftgate</b><span>청탁금지법 금품등 수수 판정</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#judge">한 건 판정</a>
+      <a href="#register">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#roster">건별</a>
+      <a href="#report">보고서</a>
+      <a href="#method">기준</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Gift gate · 시행령 별표 1</p>
+      <h1 id="hero-title">이 선물,<br>받아도 되나</h1>
+      <p class="lede"><b>누가 주는지</b>와 <b>얼마인지</b>가 판정을 가릅니다. 직무와 직접 이해관계가 있으면 1만원짜리도 안 되고, 직무와 무관한 지인의 선물은 100만원까지만 됩니다. 음식 5만원, 선물 5만원, 농수산물 15만원(설·추석 앞뒤 30만원), 축의금 5만원(화환 10만원)이 시행령 별표 1의 가액입니다. 이 도구는 한 건을 바로 판정하고, 대장에 넣으면 어긋난 행을 번호로 짚습니다. 입력은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="judge-sample" type="button">사례로 판정하기</button>
+        <a class="btn ghost" href="#register">내 대장 검토</a>
+        <a class="btn ghost" href="#method">기준 보기</a>
+      </div>
+      <ul class="proof">
+        <li><b>10</b><span>품목 유형</span></li>
+        <li><b>5</b><span>판정 갈래</span></li>
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 금품 수수 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 추석 앞뒤 열세 건</b>
+        <span>13행 · 11열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade" data-grade="B">B</span>
+          <span class="specimen__num">78.8</span>
+          <span class="specimen__unit">/ 100<br>지적 28건</span>
+        </div>
+        <div class="stackbar" role="img" aria-label="판정 분포 — 허용 4 · 금지 6 · 형사 위험 2 · 신고로 제외 1">
+          <i data-k="good" style="width:30.8%"></i>
+          <i data-k="fair" style="width:46.2%"></i>
+          <i data-k="none" style="width:15.4%"></i>
+          <i data-k="bad" style="width:7.7%"></i>
+        </div>
+        <ul class="stackkey">
+          <li><i style="background:#1f3b33"></i>허용</li>
+          <li><i style="background:#2d5348"></i>금지</li>
+          <li><i style="background:#9b3a26"></i>형사 위험</li>
+          <li><i style="background:#a89a85"></i>신고로 제외</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>건</th><th>판정</th><th>어긋난 자리</th></tr></thead>
+          <tbody>
+            <tr><td>건설사 김상무 · 선물</td><td>금지</td><td>직무 직접 이해관계</td></tr>
+            <tr><td>농협 조합장 · 농수산물</td><td>허용</td><td>28만원 (명절 30만원)</td></tr>
+            <tr><td>물산 대표 · 봉투</td><td>형사 위험</td><td>120만원 (1회 100만원)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>직무관련 <b>5</b></span><span>상한 초과 <b>3</b></span><span>미신고 <b>8</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="judge" class="sec" aria-labelledby="judge-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 한 건 판정</p>
+      <h2 id="judge-title">한 건이면 바로 답이 나옵니다</h2>
+      <p class="sec__lede">받은 날, 준 사람과의 관계, 품목과 가액을 넣으세요. 날짜가 설·추석 앞 24일부터 뒤 5일 사이면 농수산물 한도를 30만원으로 올려 계산합니다. 판정은 허용·검토·금지·형사 위험·신고로 제외 다섯 갈래이고, 왜 그런지와 무엇을 해야 하는지를 함께 적습니다.</p>
+    </div>
+
+    <div class="judge-grid">
+      <div class="panel">
+        <div class="panel__head"><h3>사례 넣기</h3><span class="panel__note" id="judge-note">—</span></div>
+        <div class="form-grid">
+          <label class="field"><span>관계</span>
+            <select id="j-relation">
+              <option value="job">직무관련자 · 일반</option>
+              <option value="direct">직무관련자 · 직접 이해관계</option>
+              <option value="public">직무관련 공무원·임직원</option>
+              <option value="private">사적 친분 · 직무 무관</option>
+              <option value="family">친족</option>
+            </select>
+          </label>
+          <label class="field"><span>품목</span>
+            <select id="j-item">
+              <option value="gift">선물</option>
+              <option value="meal">음식물</option>
+              <option value="agri">농수산물·가공품</option>
+              <option value="agriVoucher">농수산물 상품권</option>
+              <option value="voucher">물품·용역상품권</option>
+              <option value="moneyGift">축의금·조의금</option>
+              <option value="wreath">화환·조화</option>
+              <option value="amountVoucher">금액상품권·기프티콘</option>
+              <option value="cash">현금·유가증권</option>
+            </select>
+          </label>
+          <label class="field"><span>가액 (원)</span>
+            <input type="number" id="j-value" min="0" step="1000" value="120000" inputmode="numeric">
+          </label>
+          <label class="field"><span>받은 날</span>
+            <input type="date" id="j-date" value="2026-09-08">
+          </label>
+          <label class="field"><span>전달 방법</span>
+            <select id="j-method">
+              <option value="direct">직접 받음</option>
+              <option value="delivery">택배·배송</option>
+              <option value="spouse">배우자가 받음</option>
+              <option value="left">두고 감</option>
+            </select>
+          </label>
+          <label class="field"><span>목적</span>
+            <select id="j-purpose">
+              <option value="courtesy">사교·의례·부조</option>
+              <option value="smooth">원활한 직무수행</option>
+              <option value="encourage">위로·격려</option>
+              <option value="other">그 밖의 목적</option>
+            </select>
+          </label>
+          <div class="field wide"><span>이미 처리한 일</span>
+            <div class="check-row">
+              <button class="btn small ghost toggle" id="j-reported" type="button" aria-pressed="false">소속기관장에게 신고함</button>
+              <button class="btn small ghost toggle" id="j-returned" type="button" aria-pressed="false">제공자에게 반환·거부 의사 표시함</button>
+            </div>
+          </div>
+          <div class="judge-actions wide">
+            <button class="btn" id="j-run" type="button">판정하기</button>
+            <button class="btn ghost" id="j-sample" type="button">사례 채우기</button>
+          </div>
+        </div>
+        <p class="hint">같은 사람에게 올해 이미 받은 금액이 있으면 판정이 달라질 수 있습니다. 대장에 여러 건을 넣으면 연간 누계까지 계산합니다.</p>
+      </div>
+
+      <div class="verdict" id="verdict" aria-live="polite">
+        <div class="verdict__top">
+          <span class="vbadge" id="v-badge" data-v="prohibited">금지</span>
+          <span class="panel__note" id="v-date">2026-09-08</span>
+        </div>
+        <h3 id="v-title">직무관련자에게서 받은 선물입니다</h3>
+        <p class="verdict__sub" id="v-sub">가액 12만원 · 선물 한도 5만원</p>
+        <div class="gauge">
+          <div class="gauge__head"><span>가액 / 한도</span><span id="v-gauge-label">120,000 / 50,000원</span></div>
+          <div class="gauge__track"><i id="v-gauge" style="width:100%"></i><span class="gauge__mark" style="left:41.66%"></span></div>
+        </div>
+        <ul class="reasons" id="v-reasons"></ul>
+        <div class="todo"><h4>다음 할 일</h4><ol id="v-todo"></ol></div>
+        <p class="basis" id="v-basis">근거 — 청탁금지법 제8조, 시행령 제17조 및 별표 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="register" class="sec sec--alt" aria-labelledby="register-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 대장</p>
+      <h2 id="register-title">수수 한 건에 한 줄이면 됩니다</h2>
+      <p class="sec__lede">머리글 한 줄과 수수 건당 한 줄입니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 관계는 직무관련자·직접 이해관계·공무원·사적·친족으로, 품목은 선물·음식물·농수산물·축의금·화환·현금처럼 적습니다. 신고와 반환은 예/아니오로 적고, 가액은 원 단위 숫자나 “12만”처럼 적어도 됩니다. 명절 기간은 받은 날로 자동 판정하며, 택배는 발송일을 적으세요.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>금품등 수수 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad" type="button">표본 — 어긋난 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 기준 안 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">금품등 수수 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 번호, 받은날, 제공자, 관계, 품목, 가액, 전달, 목적, 신고, 반환, 비고. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 판정</p>
+      <h2 id="score-title">이 대장은 기준 안인가</h2>
+      <p class="sec__lede">여덟 신호는 각각 다른 자리를 봅니다. 관계·직무는 직무와 직접 이해관계인 사람에게서 받았는가, 1회 100만원과 연간 300만원은 넘지 않았는가, 유형별 가액은 시행령 별표 1 안인가, 같은 날 같은 사람에게 받은 음식·선물·경조사는 합산했는가, 금지에 해당하는데 신고·반환하지 않았는가, 명절 기간을 맞게 적용했는가, 제공자·날짜·품목·목적·처리 결과가 적혀 있는가입니다. 각 신호는 그 신호에 걸린 행의 비율만큼 점수를 잃습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>대장 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade" data-grade="—">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="roster" class="sec sec--alt" aria-labelledby="roster-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 건별</p>
+      <h2 id="roster-title">어느 건부터 다시 볼까</h2>
+      <p class="sec__lede">막대 하나가 수수 한 건이고, 길이는 그 행이 관계·한도·합산·처리·기록에서 얼마나 걸렸는지입니다. 짧은 행은 “아직 결재에 올릴 수 없는 건”입니다. 직무관련과 상한 초과부터 손대면, 돌려보내야 할 건과 신고서만 쓰면 되는 건을 나눌 수 있습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>건별 완성도</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>수수 건</span></li>
+        <li><b id="k-over">—</b><span>가액 초과</span></li>
+        <li><b id="k-direct">—</b><span>직무 직접</span></li>
+        <li><b id="k-process">—</b><span>미신고</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>제공자·품목·가액</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="relation" aria-pressed="false" type="button">직무관련</button>
+            <button class="seg2" data-code="limit" aria-pressed="false" type="button">가액</button>
+            <button class="seg2" data-code="combined" aria-pressed="false" type="button">합산</button>
+            <button class="seg2" data-code="process" aria-pressed="false" type="button">신고·반환</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>제공자</th><th>품목</th><th>가액 / 한도</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">몇 건 가운데 몇 건인지, 어느 한도와 어느 기간으로 보았는지를 함께 적습니다. 이 보고서는 수수의 적법성을 최종 판단하지 않고, 결재 전에 다시 볼 자리와 처리할 일을 정리할 뿐입니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>보고 문장</h3><span class="panel__note" id="report-note">—</span></div>
+      <ul class="report" id="report-list"></ul>
+      <div class="toolbar toolbar--after">
+        <button class="btn small" id="copy-btn" type="button">문장 복사</button>
+        <button class="btn small ghost" id="md-btn" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="txt-btn" type="button">TXT 저장</button>
+        <button class="btn small ghost" id="json-btn" type="button">JSON 저장</button>
+        <button class="btn small ghost" id="csv-btn" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-btn" type="button">인쇄 · PDF</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 기준</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <p class="mnum">A — 가액</p>
+        <h3>품목마다 다른 다섯 개의 선</h3>
+        <p>음식물 5만원, 선물 5만원, 농수산물·농수산가공품과 그 상품권 15만원(설·추석 앞 24일부터 뒤 5일까지는 30만원), 축의금·조의금 5만원, 화환·조화 10만원입니다. 물품·용역상품권은 선물로 봅니다. 금액상품권·기프티콘과 현금·유가증권은 가액과 관계없이 받을 수 없습니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">B — 합산</p>
+        <h3>같은 날, 같은 사람이면 더합니다</h3>
+        <p>음식물·경조사비·선물 가운데 둘 이상을 함께 받으면 각각의 한도를 넘지 않으면서 그중 가장 높은 한도까지 합산합니다. 선물과 농수산물을 함께 받으면 15만원(명절 30만원), 축의금과 화환을 함께 받으면 10만원까지입니다. 이 도구는 같은 제공자·같은 날을 한 번의 수수로 묶어 계산합니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">C — 사람</p>
+        <h3>직무와 직접 이해관계면 액수는 상관없습니다</h3>
+        <p>인·허가 신청인, 입찰 참여자, 인사·평가·감사 대상자처럼 직무와 직접 이해관계가 있으면 1만원짜리도 받을 수 없습니다. 직무와 관련이 없어도 같은 사람에게서 1회 100만원, 회계연도 300만원을 넘으면 형사처벌 대상입니다. 친족이 주는 금품은 청탁금지법 적용에서 빠집니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">D — 처리</p>
+        <h3>받았다면 신고하고 돌려보냅니다</h3>
+        <p>수수 금지 금품을 받았거나 배우자가 받은 사실을 알게 되면 소속기관장에게 지체 없이 서면으로 신고하고, 제공자에게 반환하거나 거부 의사를 밝혀야 합니다. 신고하거나 반환한 공직자는 제재 대상에서 빠집니다. 이 도구는 신고·반환이 적힌 행을 “신고로 제외”로 표시합니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">E — 명절</p>
+        <h3>설·추석 앞 24일, 뒤 5일</h3>
+        <p>농수산물 30만원 한도는 설날·추석 전 24일부터 후 5일까지입니다. 2026년은 설 1월 24일~2월 22일, 추석 9월 1일~9월 30일이고, 2027년은 설 1월 14일~2월 12일, 추석 8월 22일~9월 20일입니다. 택배로 받은 선물은 발송일을 기준으로 봅니다.</p>
+      </div>
+      <div class="mcard">
+        <p class="mnum">F — 한계</p>
+        <h3>이 도구가 하지 않는 일</h3>
+        <p>수수의 적법성이나 형사책임을 최종 판단하지 않고, 감사·수사·징계를 대신하지 않습니다. 기관이 더 엄격한 기준을 두었거나 지방자치단체 조례, 공직자윤리법의 재산등록 의무가 함께 적용되면 그 기준이 우선합니다. 판단이 어려운 건은 국민권익위원회 상담(110)으로 확인하세요.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <div class="panel__head"><h3>가액 범위 한눈에</h3><span class="panel__note">시행령 별표 1 (2025.4.9. 개정)</span></div>
+      <div class="table-scroll">
+        <table class="limits">
+          <thead><tr><th>품목</th><th>한도</th><th>비고</th></tr></thead>
+          <tbody>
+            <tr><td>음식물</td><td class="num">50,000원</td><td>제공자와 함께 하는 식사·다과·주류</td></tr>
+            <tr><td>선물</td><td class="num">50,000원</td><td>물품·물품상품권·용역상품권 포함</td></tr>
+            <tr><td>농수산물·농수산가공품</td><td class="num">150,000원</td><td>설·추석 앞 24일~뒤 5일에는 300,000원</td></tr>
+            <tr><td>축의금·조의금</td><td class="num">50,000원</td><td>화환·조화로 대신하면 100,000원</td></tr>
+            <tr><td>화환·조화</td><td class="num">100,000원</td><td>축의금과 함께 받으면 합산 100,000원</td></tr>
+            <tr><td>금액상품권·기프티콘</td><td class="num">받을 수 없음</td><td>유가증권으로 봅니다</td></tr>
+            <tr><td>현금·유가증권</td><td class="num">받을 수 없음</td><td>친족이 주는 경우는 적용 제외</td></tr>
+            <tr><td>같은 사람 1회</td><td class="num">1,000,000원</td><td>직무관련성과 무관하게 초과 금지</td></tr>
+            <tr><td>같은 사람 회계연도</td><td class="num">3,000,000원</td><td>초과하면 형사처벌 대상</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">기관이 정한 기준이 이보다 엄격하면 그 기준을 따릅니다. 이 표는 2026-12-10 기준 시행령을 옮긴 것이며, 개정되면 달라질 수 있습니다.</p>
+    </div>
+
+    <div class="note" style="margin-top:20px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a5a12" stroke-width="1.8" aria-hidden="true"><path d="M12 3l9 17H3L12 3z"/><path d="M12 9v5M12 17.2v.2"/></svg>
+      <p>낮은 점수는 “이 대장은 아직 결재 전 점검을 통과하지 못했다”는 뜻입니다. 점수는 행 수에 비례해 계산하므로, 표본처럼 열세 건 중 여덟 건이 신고 대상이면 크게 떨어집니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Giftgate</strong>
+        <p>청탁금지법 금품등 수수 판정 — 한 건은 바로, 대장은 여덟 신호로. 입력은 저장하지 않고 어디로도 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/giftgate">GitHub 저장소</a>
+        <a href="#judge">한 건 판정</a>
+        <a href="#method">기준과 한도</a>
+        <a href="https://github.com/changgi/giftgate/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="https://changgi.archives.ai.kr">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음</span>
+      <span>버전 <code>1.0.0</code> · 2026-12-10</span>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/app.js"></script>
+
+</body>
+</html>
